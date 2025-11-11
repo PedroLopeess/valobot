@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 valo-BOT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .chat-header h1 {
+            margin: 0 0 5px 0;
+            font-size: 2rem;
+        }
+
+        .chat-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .clear-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+
+        .clear-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .clear-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .welcome-message h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .welcome-message p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .features {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+        }
+
+        .user-message .message-header {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .timestamp {
+            opacity: 0.7;
+            font-size: 0.7rem;
+        }
+
+        .message-text {
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+            padding: 10px 0;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 10px 20px;
+            text-align: center;
+            border-top: 1px solid #fcc;
+        }
+
+        .input-form {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .message-input:focus {
+            border-color: #667eea;
+        }
+
+        .message-input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .config-status {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .status-connected {
+            color: #4ade80;
+        }
+
+        .status-error {
+            color: #f87171;
+        }
+
+        .api-key-input-container {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .api-key-input {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.8rem;
+            width: 300px;
+            max-width: 60%;
+        }
+
+        .api-key-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .save-key-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+
+        .save-key-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+            
+            .chat-container {
+                border-radius: 0;
+                height: 100vh;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .chat-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .api-key-input {
+                max-width: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🤖 valo-BOT</h1>
+            <p>Powered by DeepSeek via OpenRouter</p>
+            <div id="configStatus" class="config-status">
+                🔄 Loading configuration...
+            </div>
+            <div id="apiKeyContainer" class="api-key-input-container" style="display: none;">
+                <input
+                    type="password"
+                    id="apiKeyInput"
+                    class="api-key-input"
+                    placeholder="Enter your OpenRouter API key..."
+                />
+                <button id="saveKeyBtn" class="save-key-btn">
+                    Save Key
+                </button>
+            </div>
+            <button id="clearBtn" class="clear-btn" disabled>
+                🗑️ Clear Chat
+            </button>
+        </div>
+
+        <div class="messages-container" id="messagesContainer">
+            <div class="empty-state">
+                <div class="welcome-message">
+                    <h2>Welcome to valo-BOT! 👋</h2>
+                    <p>Start a conversation with your AI assistant powered by DeepSeek.</p>
+                    <div class="features">
+                        <div class="feature">💬 Intelligent Responses</div>
+                        <div class="feature">🔒 Secure API Integration</div>
+                        <div class="feature">⚡ Real-time Chat</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+        <form class="input-form" id="chatForm">
+            <div class="input-container">
+                <input
+                    type="text"
+                    id="messageInput"
+                    class="message-input"
+                    placeholder="Type your message here..."
+                    autocomplete="off"
+                    disabled
+                />
+                <button type="submit" class="send-button" id="sendButton" disabled>
+                    🚀
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        class ValoBot {
+            constructor() {
+                this.messages = [];
+                this.conversationId = `conv_${Date.now()}`;
+                this.isLoading = false;
+                this.apiKey = null;
+                
+                this.initializeElements();
+                this.init();
+            }
+
+            async init() {
+                await this.loadConfiguration();
+                this.attachEventListeners();
+            }
+
+            async loadConfiguration() {
+                const statusElement = document.getElementById('configStatus');
+                
+                try {
+                    // Tentar carregar da localStorage primeiro
+                    this.apiKey = localStorage.getItem('valobot_deepseek_key');
+                    
+                    if (this.apiKey) {
+                        statusElement.innerHTML = '✅ API Key loaded from browser storage';
+                        statusElement.className = 'config-status status-connected';
+                        this.enableChat();
+                        this.hideApiKeyInput();
+                    } else {
+                        // Se não tem chave, mostrar input para o usuário
+                        statusElement.innerHTML = '🔑 Please enter your OpenRouter API key';
+                        statusElement.className = 'config-status status-error';
+                        this.showApiKeyInput();
+                    }
+                } catch (error) {
+                    statusElement.innerHTML = '❌ Configuration error: ' + error.message;
+                    statusElement.className = 'config-status status-error';
+                    this.showError('Configuration error: ' + error.message);
+                    this.showApiKeyInput();
+                }
+            }
+
+            showApiKeyInput() {
+                const apiKeyContainer = document.getElementById('apiKeyContainer');
+                apiKeyContainer.style.display = 'flex';
+                
+                // Focar no input
+                setTimeout(() => {
+                    document.getElementById('apiKeyInput').focus();
+                }, 100);
+            }
+
+            hideApiKeyInput() {
+                const apiKeyContainer = document.getElementById('apiKeyContainer');
+                apiKeyContainer.style.display = 'none';
+            }
+
+            saveApiKey() {
+                const apiKeyInput = document.getElementById('apiKeyInput');
+                const key = apiKeyInput.value.trim();
+                
+                if (!key) {
+                    this.showError('Please enter a valid API key');
+                    return;
+                }
+
+                // Validar formato básico da chave
+                if (!key.startsWith('sk-or-')) {
+                    this.showError('Please enter a valid OpenRouter API key (should start with sk-or-)');
+                    return;
+                }
+
+                // Salvar na localStorage
+                localStorage.setItem('valobot_deepseek_key', key);
+                this.apiKey = key;
+                
+                // Atualizar UI
+                const statusElement = document.getElementById('configStatus');
+                statusElement.innerHTML = '✅ API Key saved successfully';
+                statusElement.className = 'config-status status-connected';
+                
+                this.hideApiKeyInput();
+                this.enableChat();
+                this.hideError();
+                
+                // Limpar o input
+                apiKeyInput.value = '';
+            }
+
+            clearApiKey() {
+                localStorage.removeItem('valobot_deepseek_key');
+                this.apiKey = null;
+                this.disableChat();
+                this.showApiKeyInput();
+                
+                const statusElement = document.getElementById('configStatus');
+                statusElement.innerHTML = '🔑 API Key cleared. Please enter a new key.';
+                statusElement.className = 'config-status status-error';
+            }
+
+            enableChat() {
+                this.messageInput.disabled = false;
+                this.messageInput.placeholder = "Type your message here...";
+                this.sendButton.disabled = false;
+            }
+
+            disableChat() {
+                this.messageInput.disabled = true;
+                this.messageInput.placeholder = "Please configure API key first...";
+                this.sendButton.disabled = true;
+            }
+
+            initializeElements() {
+                this.messagesContainer = document.getElementById('messagesContainer');
+                this.chatForm = document.getElementById('chatForm');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.clearBtn = document.getElementById('clearBtn');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.apiKeyInput = document.getElementById('apiKeyInput');
+                this.saveKeyBtn = document.getElementById('saveKeyBtn');
+            }
+
+            attachEventListeners() {
+                this.chatForm.addEventListener('submit', (e) => this.sendMessage(e));
+                this.clearBtn.addEventListener('click', () => this.clearChat());
+                this.saveKeyBtn.addEventListener('click', () => this.saveApiKey());
+                
+                // Enter para salvar a chave API
+                this.apiKeyInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.saveApiKey();
+                    }
+                });
+                
+                // Auto-resize input
+                this.messageInput.addEventListener('input', () => {
+                    this.messageInput.style.height = 'auto';
+                    this.messageInput.style.height = Math.min(this.messageInput.scrollHeight, 120) + 'px';
+                });
+
+                // Botão direito no header para limpar chave
+                this.chatHeader = document.querySelector('.chat-header');
+                this.chatHeader.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    if (this.apiKey) {
+                        if (confirm('Clear saved API key?')) {
+                            this.clearApiKey();
+                        }
+                    }
+                });
+            }
+
+            async sendMessage(e) {
+                e.preventDefault();
+                
+                if (!this.apiKey) {
+                    this.showError('API key not configured. Please enter your OpenRouter API key.');
+                    this.showApiKeyInput();
+                    return;
+                }
+
+                const message = this.messageInput.value.trim();
+                if (!message || this.isLoading) return;
+
+                this.hideError();
+                this.addMessage('user', message);
+                this.messageInput.value = '';
+                this.messageInput.style.height = 'auto';
+                this.setLoading(true);
+
+                try {
+                    const response = await this.callOpenRouterAPI(message);
+                    this.addMessage('assistant', response);
+                } catch (error) {
+                    this.showError(error.message);
+                    // Remove the user message if there was an error
+                    this.messages.pop();
+                    this.renderMessages();
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            async callOpenRouterAPI(userMessage) {
+                const conversationHistory = this.getConversationHistory();
+                
+                const requestData = {
+                    model: 'deepseek/deepseek-chat',
+                    messages: [
+                        {
+                            role: 'system',
+                            content: 'You are valo-BOT, a helpful and friendly AI assistant. Keep your responses concise and engaging.'
+                        },
+                        ...conversationHistory,
+                        { role: 'user', content: userMessage }
+                    ],
+                    max_tokens: 1000,
+                    temperature: 0.7,
+                };
+
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${this.apiKey}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': window.location.origin,
+                        'X-Title': 'valo-BOT'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 429) {
+                        throw new Error('Rate limit exceeded. Please try again later.');
+                    }
+                    if (response.status === 401) {
+                        // Chave inválida - limpar da storage
+                        localStorage.removeItem('valobot_deepseek_key');
+                        this.apiKey = null;
+                        this.showApiKeyInput();
+                        throw new Error('Invalid API key. Please enter a valid key.');
+                    }
+                    throw new Error(`API error: ${response.status} - ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+                    throw new Error('Invalid response from AI service');
+                }
+
+                return data.choices[0].message.content;
+            }
+
+            getConversationHistory() {
+                return this.messages.map(msg => ({
+                    role: msg.role,
+                    content: msg.content
+                }));
+            }
+
+            addMessage(role, content) {
+                const message = {
+                    id: Date.now() + Math.random(),
+                    role,
+                    content,
+                    timestamp: new Date().toISOString()
+                };
+                
+                this.messages.push(message);
+                this.renderMessages();
+                this.updateClearButton();
+            }
+
+            renderMessages() {
+                if (this.messages.length === 0) {
+                    this.messagesContainer.innerHTML = `
+                        <div class="empty-state">
+                            <div class="welcome-message">
+                                <h2>Welcome to valo-BOT! 👋</h2>
+                                <p>Start a conversation with your AI assistant powered by DeepSeek.</p>
+                                <div class="features">
+                                    <div class="feature">💬 Intelligent Responses</div>
+                                    <div class="feature">🔒 Secure API Integration</div>
+                                    <div class="feature">⚡ Real-time Chat</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                this.messagesContainer.innerHTML = this.messages.map(message => `
+                    <div class="message ${message.role === 'user' ? 'user-message' : 'bot-message'}">
+                        <div class="message-content">
+                            <div class="message-header">
+                                <strong>${message.role === 'user' ? 'You' : 'valo-BOT'}</strong>
+                                <span class="timestamp">
+                                    ${new Date(message.timestamp).toLocaleTimeString()}
+                                </span>
+                            </div>
+                            <div class="message-text">${this.escapeHtml(message.content)}</div>
+                        </div>
+                    </div>
+                `).join('') + (this.isLoading ? `
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <div class="message-header">
+                                <strong>valo-BOT</strong>
+                            </div>
+                            <div class="loading-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                ` : '');
+
+                this.scrollToBottom();
+            }
+
+            setLoading(loading) {
+                this.isLoading = loading;
+                this.sendButton.disabled = loading || !this.apiKey;
+                this.sendButton.innerHTML = loading ? '⏳' : '🚀';
+                this.messageInput.disabled = loading || !this.apiKey;
+                
+                if (loading) {
+                    this.renderMessages();
+                }
+            }
+
+            clearChat() {
+                this.messages = [];
+                this.conversationId = `conv_${Date.now()}`;
+                this.renderMessages();
+                this.updateClearButton();
+                this.hideError();
+            }
+
+            updateClearButton() {
+                this.clearBtn.disabled = this.messages.length === 0;
+            }
+
+            showError(message) {
+                this.errorMessage.textContent = `⚠️ ${message}`;
+                this.errorMessage.style.display = 'block';
+            }
+
+            hideError() {
+                this.errorMessage.style.display = 'none';
+            }
+
+            scrollToBottom() {
+                this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+            }
+
+            escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        }
+
+        // Inicializar a aplicação quando o DOM estiver carregado
+        document.addEventListener('DOMContentLoaded', () => {
+            new ValoBot();
+        });
+
+        // Prevenir o envio do formulário com Enter+Shift
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.shiftKey) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
